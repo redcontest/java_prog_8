@@ -29,7 +29,7 @@ public final class UpperDefectLimit extends BatchCalculation {
     }
 
     @Override
-    public String calculateValue() {
+    public BigDecimal calculate() {
         BigDecimal allowedMiss = BigDecimal.ONE.subtract(confidencePercent.movePointLeft(2));
         int first = 0;
         int last = batchSize() - sampleSize;
@@ -41,7 +41,7 @@ public final class UpperDefectLimit extends BatchCalculation {
                 last = middle - 1;
             }
         }
-        return Integer.toString(first);
+        return BigDecimal.valueOf(first);
     }
 
     @Override
@@ -49,5 +49,19 @@ public final class UpperDefectLimit extends BatchCalculation {
         return type().title() + " (брака в выборке нет, " + batchDescription()
                 + ", размер выборки " + sampleSize + ", доверительная вероятность "
                 + confidencePercent.toPlainString() + "%)";
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (!super.equals(other)) {
+            return false;
+        }
+        UpperDefectLimit calculation = (UpperDefectLimit) other;
+        return sampleSize == calculation.sampleSize && confidencePercent.equals(calculation.confidencePercent);
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * (31 * super.hashCode() + sampleSize) + confidencePercent.hashCode();
     }
 }

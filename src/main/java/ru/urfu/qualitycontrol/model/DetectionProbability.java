@@ -18,9 +18,23 @@ public record DetectionProbability(int batchSize, int defects, int sampleSize) i
     }
 
     @Override
-    public String calculateValue() {
+    public BigDecimal calculate() {
         BigDecimal miss = SamplingProbability.missProbability(batchSize, defects, sampleSize, new BigDecimal("0.00000000001"));
-        BigDecimal percent = BigDecimal.ONE.subtract(miss).movePointRight(2);
+        return BigDecimal.ONE.subtract(miss);
+    }
+
+    @Override
+    public String calculateValue() {
+        return roundedPercent(calculate()).stripTrailingZeros().toPlainString();
+    }
+
+    @Override
+    public String formatResult(BigDecimal result) {
+        return type().formatResult(roundedPercent(result));
+    }
+
+    private BigDecimal roundedPercent(BigDecimal result) {
+        BigDecimal percent = result.movePointRight(2);
         BigDecimal halfway = percent.setScale(8, RoundingMode.DOWN).add(new BigDecimal("0.000000005"));
         RoundingMode rounding = RoundingMode.HALF_UP;
         if (percent.subtract(halfway).abs().compareTo(new BigDecimal("1e-20")) <= 0) {
@@ -28,7 +42,7 @@ public record DetectionProbability(int batchSize, int defects, int sampleSize) i
             int comparison = SamplingProbability.compareMissProbability(batchSize, defects, sampleSize, missAtHalfway);
             rounding = comparison <= 0 ? RoundingMode.UP : RoundingMode.DOWN;
         }
-        return percent.setScale(8, rounding).stripTrailingZeros().toPlainString();
+        return percent.setScale(8, rounding);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package ru.urfu.qualitycontrol.model;
 
+import java.math.BigDecimal;
+
 public enum CalculationType {
     DETECTION_PROBABILITY("Вероятность обнаружения брака"),
     MINIMUM_SAMPLE("Минимальный размер выборки"),
@@ -15,10 +17,14 @@ public enum CalculationType {
         return title;
     }
 
-    String formatResult(String value) {
+    String formatResult(BigDecimal value) {
         return switch (this) {
-            case DETECTION_PROBABILITY -> value.replace('.', ',') + "%";
-            case MINIMUM_SAMPLE, UPPER_DEFECT_LIMIT -> value;
+            case DETECTION_PROBABILITY -> "Вероятность обнаружить брак: "
+                    + value.stripTrailingZeros().toPlainString().replace('.', ',') + "%.";
+            case MINIMUM_SAMPLE -> value.signum() == 0
+                    ? "Если в партии нет дефектных изделий, обнаружить брак невозможно."
+                    : title + ": " + value + ".";
+            case UPPER_DEFECT_LIMIT -> "Верхняя доверительная граница числа дефектных изделий: " + value + ".";
         };
     }
 }

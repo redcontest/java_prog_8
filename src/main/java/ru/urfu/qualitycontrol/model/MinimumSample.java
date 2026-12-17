@@ -30,7 +30,7 @@ public final class MinimumSample extends BatchCalculation {
     }
 
     @Override
-    public String calculateValue() throws NoDefectsException {
+    public BigDecimal calculate() throws NoDefectsException {
         if (defects == 0) {
             throw new NoDefectsException();
         }
@@ -46,12 +46,26 @@ public final class MinimumSample extends BatchCalculation {
                 first = middle + 1;
             }
         }
-        return Integer.toString(first);
+        return BigDecimal.valueOf(first);
     }
 
     @Override
     public String toString() {
         return type().title() + " (" + batchDescription() + ", дефектных " + defects
                 + ", требуемая вероятность " + detectionPercent.toPlainString() + "%)";
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (!super.equals(other)) {
+            return false;
+        }
+        MinimumSample calculation = (MinimumSample) other;
+        return defects == calculation.defects && detectionPercent.equals(calculation.detectionPercent);
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * (31 * super.hashCode() + defects) + detectionPercent.hashCode();
     }
 }

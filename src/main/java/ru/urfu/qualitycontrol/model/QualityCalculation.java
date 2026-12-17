@@ -2,15 +2,21 @@ package ru.urfu.qualitycontrol.model;
 
 import ru.urfu.qualitycontrol.exception.NoDefectsException;
 
+import java.math.BigDecimal;
+
 public interface QualityCalculation {
     int batchSize();
 
     CalculationType type();
 
-    String calculateValue() throws NoDefectsException;
+    BigDecimal calculate() throws NoDefectsException;
 
-    default String calculate() throws NoDefectsException {
-        return type().formatResult(calculateValue());
+    default String calculateValue() throws NoDefectsException {
+        return calculate().toPlainString();
+    }
+
+    default String formatResult(BigDecimal result) {
+        return type().formatResult(result);
     }
 
     default String batchDescription() {

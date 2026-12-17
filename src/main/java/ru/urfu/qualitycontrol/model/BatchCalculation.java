@@ -12,4 +12,15 @@ abstract class BatchCalculation implements QualityCalculation {
     public int batchSize() {
         return batchSize;
     }
+
+    @Override
+    public boolean equals(Object other) {
+        return other != null && getClass() == other.getClass()
+                && batchSize == ((BatchCalculation) other).batchSize;
+    }
+
+    @Override
+    public int hashCode() {
+        return Integer.hashCode(batchSize);
+    }
 }
